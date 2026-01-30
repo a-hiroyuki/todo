@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { X, Mail, Link } from 'lucide-react';
+import { translations, Language } from '../translations';
 
 interface InviteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onInvite: (email: string) => void;
+  language: Language;
 }
 
-const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) => {
+const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite, language }) => {
   const [email, setEmail] = useState('');
   const [copied, setCopied] = useState(false);
+  const t = translations[language];
 
   if (!isOpen) return null;
 
@@ -31,7 +34,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-800">Invite to Project</h2>
+          <h2 className="text-lg font-semibold text-gray-800">{t.modal.inviteTitle}</h2>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-full transition">
             <X className="w-5 h-5 text-gray-500" />
           </button>
@@ -39,7 +42,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) 
 
         <div className="p-6 space-y-6">
           <form onSubmit={handleSubmit} className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">Email Address</label>
+            <label className="block text-sm font-medium text-gray-700">{t.modal.emailLabel}</label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Mail className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
@@ -56,7 +59,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) 
                 type="submit"
                 className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm"
               >
-                Send
+                {t.modal.send}
               </button>
             </div>
           </form>
@@ -66,7 +69,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) 
               <div className="w-full border-t border-gray-200"></div>
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-white px-2 text-sm text-gray-500">or share link</span>
+              <span className="bg-white px-2 text-sm text-gray-500">{t.modal.orShare}</span>
             </div>
           </div>
 
@@ -79,7 +82,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose, onInvite }) 
               onClick={copyLink}
               className="ml-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition"
             >
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? t.modal.copied : t.modal.copy}
             </button>
           </div>
         </div>

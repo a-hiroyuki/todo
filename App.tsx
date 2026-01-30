@@ -6,7 +6,7 @@ import {
   UserPlus, 
   Plus, 
   Menu,
-  MoreHorizontal
+  Globe
 } from 'lucide-react';
 import { INITIAL_PROJECT, INITIAL_TASKS } from './constants';
 import { Task, Status } from './types';
@@ -14,14 +14,18 @@ import Column from './components/Column';
 import TaskModal from './components/TaskModal';
 import InviteModal from './components/InviteModal';
 import Avatar from './components/Avatar';
+import { translations, Language } from './translations';
 
 const App: React.FC = () => {
+  const [language, setLanguage] = useState<Language>('ja'); // Default to Japanese
   const [project] = useState(INITIAL_PROJECT);
   const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const t = translations[language];
 
   // CRUD Operations
   const handleSaveTask = (taskData: Partial<Task>) => {
@@ -43,7 +47,7 @@ const App: React.FC = () => {
   };
 
   const handleDeleteTask = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this task?')) {
+    if (window.confirm(t.deleteConfirm)) {
       setTasks((prev) => prev.filter((t) => t.id !== id));
     }
   };
@@ -65,20 +69,24 @@ const App: React.FC = () => {
     t.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const toggleLanguage = () => {
+    setLanguage(prev => prev === 'en' ? 'ja' : 'en');
+  };
+
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
-      {/* Sidebar - Mobile hidden for simplicity in this demo */}
+      {/* Sidebar */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200">
         <div className="p-6 flex items-center gap-3">
             <div className="bg-indigo-600 p-2 rounded-lg">
                 <Layout className="w-6 h-6 text-white" />
             </div>
-            <span className="font-bold text-xl tracking-tight">GoDo</span>
+            <span className="font-bold text-xl tracking-tight">{t.appName}</span>
         </div>
         
         <nav className="flex-1 px-4 space-y-1">
             <div className="px-2 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                Workspaces
+                {t.workspaces}
             </div>
             <a href="#" className="flex items-center gap-3 px-3 py-2 text-sm font-medium bg-indigo-50 text-indigo-700 rounded-lg">
                 <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
@@ -93,16 +101,6 @@ const App: React.FC = () => {
                 Design
             </a>
         </nav>
-
-        <div className="p-4 border-t border-gray-200">
-             <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-4 text-white text-center">
-                <p className="text-sm font-medium mb-2">Pro Plan</p>
-                <p className="text-xs opacity-80 mb-3">Get access to unlimited boards</p>
-                <button className="w-full py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-medium transition">
-                    Upgrade
-                </button>
-             </div>
-        </div>
       </aside>
 
       {/* Main Content */}
@@ -121,7 +119,7 @@ const App: React.FC = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input 
                         type="text" 
-                        placeholder="Search tasks..." 
+                        placeholder={t.searchPlaceholder}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-9 pr-4 py-1.5 bg-gray-100 border-transparent focus:bg-white border focus:border-indigo-500 rounded-md text-sm transition outline-none"
@@ -130,6 +128,14 @@ const App: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3 sm:gap-6">
+                <button 
+                  onClick={toggleLanguage}
+                  className="flex items-center gap-2 text-sm text-gray-600 hover:bg-gray-100 px-3 py-1.5 rounded-md transition"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span className="font-medium">{language === 'en' ? 'English' : '日本語'}</span>
+                </button>
+
                 <div className="flex -space-x-2 overflow-hidden">
                     {project.members.map(u => (
                         <Avatar key={u.id} user={u} className="ring-2 ring-white" />
@@ -155,8 +161,8 @@ const App: React.FC = () => {
         {/* Board Actions */}
         <div className="px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-               <h2 className="text-2xl font-bold text-gray-900">Board</h2>
-               <p className="text-sm text-gray-500 mt-1">Manage tasks and track progress.</p>
+               <h2 className="text-2xl font-bold text-gray-900">{t.boardTitle}</h2>
+               <p className="text-sm text-gray-500 mt-1">{t.boardDesc}</p>
             </div>
             <div className="flex items-center gap-3">
                 <button 
@@ -164,7 +170,7 @@ const App: React.FC = () => {
                     className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
                 >
                     <UserPlus className="w-4 h-4" />
-                    <span className="hidden sm:inline">Invite</span>
+                    <span className="hidden sm:inline">{t.invite}</span>
                 </button>
                 <button 
                     onClick={() => {
@@ -174,7 +180,7 @@ const App: React.FC = () => {
                     className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-sm transition"
                 >
                     <Plus className="w-4 h-4" />
-                    <span>New Task</span>
+                    <span>{t.newTask}</span>
                 </button>
             </div>
         </div>
@@ -183,7 +189,7 @@ const App: React.FC = () => {
         <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 sm:px-8 pb-8">
             <div className="flex gap-6 h-full min-w-[900px]">
                 <Column 
-                    title="To Do" 
+                    title={t.status.TODO} 
                     status="TODO" 
                     tasks={filteredTasks.filter(t => t.status === 'TODO')} 
                     users={project.members}
@@ -194,9 +200,10 @@ const App: React.FC = () => {
                         setEditingTask(null); // Reset
                         setIsTaskModalOpen(true);
                     }}
+                    language={language}
                 />
                 <Column 
-                    title="In Progress" 
+                    title={t.status.DOING} 
                     status="DOING" 
                     tasks={filteredTasks.filter(t => t.status === 'DOING')} 
                     users={project.members}
@@ -207,9 +214,10 @@ const App: React.FC = () => {
                         setEditingTask(null);
                         setIsTaskModalOpen(true);
                     }}
+                    language={language}
                 />
                 <Column 
-                    title="Done" 
+                    title={t.status.DONE} 
                     status="DONE" 
                     tasks={filteredTasks.filter(t => t.status === 'DONE')} 
                     users={project.members}
@@ -220,6 +228,7 @@ const App: React.FC = () => {
                         setEditingTask(null);
                         setIsTaskModalOpen(true);
                     }}
+                    language={language}
                 />
             </div>
         </div>
@@ -232,6 +241,7 @@ const App: React.FC = () => {
         onSave={handleSaveTask}
         initialTask={editingTask}
         users={project.members}
+        language={language}
       />
 
       <InviteModal
@@ -240,6 +250,7 @@ const App: React.FC = () => {
         onInvite={(email) => {
             alert(`Invitation sent to ${email} (Mock Action)`);
         }}
+        language={language}
       />
     </div>
   );

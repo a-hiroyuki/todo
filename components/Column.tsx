@@ -2,6 +2,7 @@ import React from 'react';
 import { Task, Status, User } from '../types';
 import TaskCard from './TaskCard';
 import { Plus } from 'lucide-react';
+import { translations, Language } from '../translations';
 
 interface ColumnProps {
   status: Status;
@@ -12,6 +13,7 @@ interface ColumnProps {
   onEditTask: (task: Task) => void;
   onDeleteTask: (id: string) => void;
   onAddNew: () => void;
+  language: Language;
 }
 
 const Column: React.FC<ColumnProps> = ({
@@ -23,7 +25,10 @@ const Column: React.FC<ColumnProps> = ({
   onEditTask,
   onDeleteTask,
   onAddNew,
+  language,
 }) => {
+  const t = translations[language];
+
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
   };
@@ -87,7 +92,7 @@ const Column: React.FC<ColumnProps> = ({
         ))}
         {tasks.length === 0 && (
             <div className="h-32 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
-                <span className="text-sm">Drop tasks here</span>
+                <span className="text-sm">{t.emptyState}</span>
             </div>
         )}
       </div>

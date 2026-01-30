@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, User as UserIcon, Flag } from 'lucide-react';
 import { Task, User, Priority, Status } from '../types';
+import { translations, Language } from '../translations';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -8,15 +9,18 @@ interface TaskModalProps {
   onSave: (task: Partial<Task>) => void;
   initialTask?: Task | null;
   users: User[];
+  language: Language;
 }
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialTask, users }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialTask, users, language }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState<string>('');
   const [priority, setPriority] = useState<Priority>('MEDIUM');
   const [dueDate, setDueDate] = useState('');
   const [status, setStatus] = useState<Status>('TODO');
+  
+  const t = translations[language];
 
   useEffect(() => {
     if (isOpen) {
@@ -60,7 +64,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialT
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800">
-            {initialTask ? 'Edit Task' : 'New Task'}
+            {initialTask ? t.modal.editTask : t.modal.newTask}
           </h2>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-full transition">
             <X className="w-5 h-5 text-gray-500" />
@@ -69,39 +73,39 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialT
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t.modal.title}</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
-              placeholder="What needs to be done?"
+              placeholder={t.modal.titlePlaceholder}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t.modal.desc}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition resize-none"
-              placeholder="Add details..."
+              placeholder={t.modal.descPlaceholder}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-500 uppercase mb-1 flex items-center gap-1">
-                <UserIcon className="w-3 h-3" /> Assignee
+                <UserIcon className="w-3 h-3" /> {t.modal.assignee}
               </label>
               <select
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
               >
-                <option value="">Unassigned</option>
+                <option value="">{t.modal.unassigned}</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -112,22 +116,22 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialT
 
             <div>
               <label className="block text-xs font-medium text-gray-500 uppercase mb-1 flex items-center gap-1">
-                <Flag className="w-3 h-3" /> Priority
+                <Flag className="w-3 h-3" /> {t.modal.priority}
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as Priority)}
                 className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
               >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
+                <option value="LOW">{t.priority.LOW}</option>
+                <option value="MEDIUM">{t.priority.MEDIUM}</option>
+                <option value="HIGH">{t.priority.HIGH}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-gray-500 uppercase mb-1 flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Due Date
+                <Calendar className="w-3 h-3" /> {t.modal.dueDate}
               </label>
               <input
                 type="date"
@@ -139,16 +143,16 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialT
             
              <div>
               <label className="block text-xs font-medium text-gray-500 uppercase mb-1">
-                Status
+                {t.modal.status}
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as Status)}
                 className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
               >
-                <option value="TODO">To Do</option>
-                <option value="DOING">Doing</option>
-                <option value="DONE">Done</option>
+                <option value="TODO">{t.status.TODO}</option>
+                <option value="DOING">{t.status.DOING}</option>
+                <option value="DONE">{t.status.DONE}</option>
               </select>
             </div>
           </div>
@@ -159,13 +163,13 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, initialT
               onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition"
             >
-              Cancel
+              {t.modal.cancel}
             </button>
             <button
               type="submit"
               className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition"
             >
-              {initialTask ? 'Save Changes' : 'Create Task'}
+              {initialTask ? t.modal.save : t.modal.create}
             </button>
           </div>
         </form>
